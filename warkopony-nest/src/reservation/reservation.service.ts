@@ -1,26 +1,30 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+
+import {
+    BadRequestException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
+
+import { randomBytes } from 'node:crypto';
+import { Prisma, ReservationStatus } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateReservationDto } from './dto/create-reservation.dto';
-import { randomBytes } from 'node:crypto';
 import { getByCodeResrvationDto } from './dto/getByCode-reservation.dto';
+import { UpdateReservationStatusDto } from './dto/update-reservation-status.dto';
 import { formatUtils } from '../common/utils/format.utils';
 import { databaseHelper } from '../common/helpers/database.helper';
-import { Prisma } from '../generated/prisma/client';
-import { UpdateReservationStatusDto } from './dto/update-reservation-status.dto';
 
 @Injectable()
 export class ReservationService {
     constructor(
         private readonly prisma: PrismaService,
-        private readonly dbHelper: databaseHelper
-    ) { }
-
-    // findReservation(){}
+        private readonly dbHelper: databaseHelper,
+    ) {}
 
     async createReservation(dto: CreateReservationDto) {
         const reservationAt = new Date(dto.reservationAt);
-
         const now = Date.now();
+
         const earliestReservation = now + 3 * 60 * 60 * 1000;
         const latestReservation = now + 7 * 24 * 60 * 60 * 1000;
 
@@ -29,17 +33,24 @@ export class ReservationService {
                 'Reservasi harus dibuat minimal 3 jam sebelum waktu kedatangan.',
             );
         }
+
         if (reservationAt.getTime() > latestReservation) {
             throw new BadRequestException(
                 'Reservasi hanya dapat dibuat maksimal 7 hari ke depan.',
             );
         }
 
+        const whatsappNumber = process.env.WHATSAPP_NUMBER?.replace(/\D/g, '');
+
+        if (!whatsappNumber) {
+            throw new Error('WHATSAPP_NUMBER belum dikonfigurasi');
+        }
+
         const bookingCode = `WK-${randomBytes(2).toString('hex').toUpperCase()}-${randomBytes(2).toString('hex').toUpperCase()}`;
 
         const reservation = await this.prisma.reservation.create({
             data: {
-                bookingCode: bookingCode,
+                bookingCode,
                 name: dto.name,
                 phone: dto.phone,
                 reservationAt,
@@ -47,7 +58,9 @@ export class ReservationService {
             },
         });
 
-        const formatedDate = formatUtils.formatDate(reservation.reservationAt);
+        const formattedDate = formatUtils.formatDate(
+            reservation.reservationAt,
+        );
 
         const message = `Halo Warkopony!
 Saya ingin melakukan reservasi.
@@ -55,42 +68,53 @@ Saya ingin melakukan reservasi.
 Booking Code: ${reservation.bookingCode}
 Nama: ${reservation.name}
 Nomor HP: ${reservation.phone}
-Tanggal Reservasi: ${formatedDate}
+Tanggal Reservasi: ${formattedDate}
 Jumlah Tamu: ${reservation.guestCount}
 
 Mohon konfirmasi reservasi saya.
 Terima kasih!
-*NOTE: JIKA PESAN TIDAK DIKIRIM OLEH PELANGGAN/PESAN TIDAK MASUK KE KASIR, MAKA DINYATAKAN BATAL*
-        `;
 
-        const phoneLink = process.env.WHATSAPP_NUMBER;
-        const encMessage = encodeURIComponent(message);
-        const url = `https://wa.me/${phoneLink}?text=${encMessage}`
+*NOTE: JIKA PESAN TIDAK DIKIRIM OLEH PELANGGAN/PESAN TIDAK MASUK KE KASIR, MAKA DINYATAKAN BATAL*`;
+
+        const encodedMessage = encodeURIComponent(message);
+        const url = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
 
         return {
-            code: bookingCode,
-            date: formatedDate,
-            uri: encMessage,
-            url: url,
+            code: reservation.bookingCode,
+            date: formattedDate,
+            uri: encodedMessage,
+            url,
         };
     }
 
     async readReservation() {
+        const reservations = await this.prisma.reservation.findMany({
+            orderBy: {
+                reservationAt: 'asc',
+            },
+        });
 
-        const reservation = await this.prisma.reservation.findMany();
         return {
             status: 'success',
-            data: reservation,
-        }
+            data: reservations,
+        };
     }
 
     async readReservationByCode(dto: getByCodeResrvationDto) {
-        const reservation = await this.dbHelper.searchTable('reservation', 'findUnique', 'bookingCode', dto.code);
+        const reservation = await this.dbHelper.searchTable(
+            'reservation',
+            'findUnique',
+            'bookingCode',
+            dto.code,
+        );
+
         if (!reservation) {
-            throw new NotFoundException('code tidak ditemukan');
+            throw new NotFoundException('Code tidak ditemukan');
         }
 
-        const formatedDate = formatUtils.formatDate(reservation.reservationAt);
+        const formattedDate = formatUtils.formatDate(
+            reservation.reservationAt,
+        );
 
         return {
             status: 'success',
@@ -98,20 +122,52 @@ Terima kasih!
                 name: reservation.name,
                 code: reservation.bookingCode,
                 guests: reservation.guestCount,
-                // phone: reservation.phone, 
-                date: formatedDate,
+                date: formattedDate,
                 status: reservation.status,
             },
-        }
+        };
     }
-
 
     async updateReservationStatus(
         id: string,
         dto: UpdateReservationStatusDto,
     ) {
+        const reservation = await this.prisma.reservation.findUnique({
+            where: { id },
+            select: {
+                id: true,
+                status: true,
+            },
+        });
+
+        if (!reservation) {
+            throw new NotFoundException('Reservasi tidak ditemukan');
+        }
+
+        const allowedTransitions: Record<
+            ReservationStatus,
+            ReservationStatus[]
+        > = {
+            [ReservationStatus.PENDING]: [
+                ReservationStatus.CONFIRMED,
+                ReservationStatus.CANCELLED,
+            ],
+            [ReservationStatus.CONFIRMED]: [
+                ReservationStatus.CANCELLED,
+            ],
+            [ReservationStatus.CANCELLED]: [],
+        };
+
+        const allowedStatuses = allowedTransitions[reservation.status];
+
+        if (!allowedStatuses.includes(dto.status)) {
+            throw new BadRequestException(
+                `Status tidak dapat diubah dari ${reservation.status} ke ${dto.status}`,
+            );
+        }
+
         try {
-            const reservation = await this.prisma.reservation.update({
+            const updatedReservation = await this.prisma.reservation.update({
                 where: { id },
                 data: {
                     status: dto.status,
@@ -126,7 +182,7 @@ Terima kasih!
             return {
                 status: 'success',
                 message: 'Status reservasi berhasil diperbarui',
-                data: reservation,
+                data: updatedReservation,
             };
         } catch (error) {
             if (
@@ -139,6 +195,4 @@ Terima kasih!
             throw error;
         }
     }
-
-
 }

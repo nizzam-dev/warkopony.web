@@ -28,8 +28,6 @@ import { RolesGuard } from './guards/roles.guard';
   providers: [
     AuthService,
     JwtStrategy,
-    AuthService,
-    JwtStrategy,
     JwtAuthGuard,
     RolesGuard,
   ],
