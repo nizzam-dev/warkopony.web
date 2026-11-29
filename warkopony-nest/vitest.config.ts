@@ -25,6 +25,7 @@ export default defineConfig({
     globals: true,
     root: './',
     environment: 'node',
+    setupFiles:['./test/setup.ts'],
     include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
     coverage: {
       provider: 'v8',

@@ -1,10 +1,8 @@
-import { Global, Module } from "@nestjs/common";
+import { Module } from "@nestjs/common";
 import { databaseHelper } from "./database.helper";
 import { PrismaModule } from "../../prisma/prisma.module";
 // import { databaseHelper } from "./database.helper";
 
-
-@Global()
 @Module({
     imports: [
         PrismaModule,

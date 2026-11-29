@@ -21,8 +21,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com,
     // then run `npx @nestjs/observe link` to write your key pair into .env.
     ObserveModule.forRoot({
-      appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
-      appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
+      appKey: process.env.OBSERVE_APP_KEY,
+      appSecret: process.env.OBSERVE_APP_SECRET,
       serviceId: 'warkopony-nest',
     }),
     ThrottlerModule.forRoot([
@@ -31,18 +31,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
         limit: 100,
       },
     ]),
-    UserModule,
-    AuthModule,
     PrismaModule,
     ReservationModule,
     helpersModule,
     UserModule,
     AuthModule,
   ],
-  controllers: [AppController, ReservationController, AuthController],
+  controllers: [AppController,],
   providers: [
     AppService,
-    ReservationService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
