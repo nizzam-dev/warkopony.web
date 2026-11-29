@@ -89,7 +89,7 @@ Terima kasih!
         if (!reservation) {
             throw new NotFoundException('code tidak ditemukan');
         }
-3
+
         const formatedDate = formatUtils.formatDate(reservation.reservationAt);
 
         return {
@@ -98,7 +98,7 @@ Terima kasih!
                 name: reservation.name,
                 code: reservation.bookingCode,
                 guests: reservation.guestCount,
-                // phone: reservation.phone,
+                // phone: reservation.phone, 
                 date: formatedDate,
                 status: reservation.status,
             },
