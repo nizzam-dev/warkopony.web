@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="id">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +8,9 @@
   <title>Masuk Admin · Warkopony</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <style>
     :root {
@@ -25,8 +28,15 @@
       --shadow: 0 24px 65px rgba(65, 42, 24, .12);
     }
 
-    * { box-sizing: border-box; }
-    html, body { min-height: 100%; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
     body {
       margin: 0;
       color: var(--espresso);
@@ -34,8 +44,16 @@
       font-family: "DM Sans", sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    button, input { font: inherit; }
-    button { cursor: pointer; }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
     .page-shell {
       min-height: 100vh;
       display: grid;
@@ -45,13 +63,16 @@
       overflow: hidden;
       isolation: isolate;
     }
-    .page-shell::before, .page-shell::after {
+
+    .page-shell::before,
+    .page-shell::after {
       content: "";
       position: absolute;
       z-index: -1;
       border-radius: 50%;
       pointer-events: none;
     }
+
     .page-shell::before {
       width: 420px;
       height: 420px;
@@ -59,6 +80,7 @@
       top: -170px;
       background: rgba(132, 148, 95, .12);
     }
+
     .page-shell::after {
       width: 560px;
       height: 560px;
@@ -66,6 +88,7 @@
       bottom: -330px;
       border: 1px solid rgba(132, 148, 95, .2);
     }
+
     .login-layout {
       width: min(100%, 1030px);
       display: grid;
@@ -77,6 +100,7 @@
       overflow: hidden;
       box-shadow: var(--shadow);
     }
+
     .story-panel {
       position: relative;
       display: flex;
@@ -87,6 +111,7 @@
       background: var(--espresso);
       overflow: hidden;
     }
+
     .story-panel::before {
       content: "";
       width: 410px;
@@ -98,6 +123,7 @@
       border-radius: 50%;
       box-shadow: 0 0 0 28px rgba(213, 225, 180, .03), 0 0 0 58px rgba(213, 225, 180, .025);
     }
+
     .story-panel::after {
       content: "✳";
       position: absolute;
@@ -107,7 +133,15 @@
       font-size: 100px;
       line-height: 1;
     }
-    .brand { display: inline-flex; align-items: center; gap: 11px; position: relative; z-index: 1; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      position: relative;
+      z-index: 1;
+    }
+
     .brand-mark {
       width: 38px;
       height: 38px;
@@ -118,55 +152,323 @@
       border-radius: 12px;
       font-size: 20px;
     }
-    .brand-name { font-family: "Plus Jakarta Sans", sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -.07em; }
-    .story-copy { position: relative; z-index: 1; max-width: 330px; margin: auto 0; }
-    .story-kicker { margin: 0 0 18px; color: #c7d49f; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    .story-copy h1 { margin: 0 0 17px; color: #fffaf2; font-family: "Plus Jakarta Sans", sans-serif; font-size: clamp(30px, 4vw, 44px); letter-spacing: -.06em; line-height: 1.08; }
-    .story-copy p { margin: 0; color: #c7bcb1; font-size: 14px; line-height: 1.75; }
-    .story-footer { position: relative; z-index: 1; color: #9e8e80; font-size: 11px; }
-    .form-panel { display: flex; flex-direction: column; justify-content: center; padding: 54px clamp(32px, 6vw, 76px); }
-    .form-wrap { width: min(100%, 380px); margin: 0 auto; }
-    .form-kicker { margin: 0 0 10px; color: var(--olive-dark); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
-    .form-header h2 { margin: 0 0 10px; font-family: "Plus Jakarta Sans", sans-serif; font-size: clamp(25px, 3vw, 31px); letter-spacing: -.055em; line-height: 1.14; }
-    .form-header p { margin: 0 0 30px; color: var(--muted); font-size: 13px; line-height: 1.65; }
-    .notice { display: none; align-items: flex-start; gap: 9px; margin: 0 0 20px; padding: 12px 13px; border-radius: 11px; font-size: 12px; line-height: 1.5; }
-    .notice.show { display: flex; }
-    .notice.error { color: var(--danger); background: var(--danger-soft); }
-    .notice.info { color: var(--olive-dark); background: var(--olive-soft); }
-    .notice i { flex: 0 0 auto; margin-top: 1px; font-size: 16px; }
-    .field { margin-bottom: 18px; }
-    .field label { display: block; margin-bottom: 8px; color: var(--espresso-soft); font-size: 12px; font-weight: 700; }
-    .input-wrap { position: relative; }
-    .input-wrap > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #a9998d; font-size: 18px; pointer-events: none; }
-    .input-wrap input { width: 100%; height: 48px; padding: 0 44px; color: var(--espresso); background: #fffdf9; border: 1px solid var(--line); border-radius: 11px; outline: 0; font-size: 13px; transition: border-color .18s ease, box-shadow .18s ease; }
-    .input-wrap input::placeholder { color: #b6a99f; }
-    .input-wrap input:focus { border-color: var(--olive); box-shadow: 0 0 0 4px rgba(132, 148, 95, .13); }
-    .toggle-password { position: absolute; right: 5px; top: 5px; width: 38px; height: 38px; display: grid; place-items: center; color: var(--muted); background: transparent; border: 0; border-radius: 8px; }
-    .toggle-password:hover, .toggle-password:focus-visible { color: var(--olive-dark); background: var(--olive-soft); outline: 0; }
-    .field-error { display: block; min-height: 15px; padding: 5px 2px 0; color: var(--danger); font-size: 11px; }
-    .submit-button { width: 100%; height: 49px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; margin-top: 3px; color: #fffdf9; background: var(--olive-dark); border: 0; border-radius: 11px; box-shadow: 0 8px 16px rgba(91, 107, 61, .2); font-size: 13px; font-weight: 700; transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
-    .submit-button:hover:not(:disabled) { background: #4c5c32; transform: translateY(-1px); box-shadow: 0 11px 20px rgba(91, 107, 61, .24); }
-    .submit-button:focus-visible { outline: 3px solid rgba(132, 148, 95, .35); outline-offset: 3px; }
-    .submit-button:disabled { cursor: wait; opacity: .78; }
-    .security-note { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 21px 0 0; color: #a09389; font-size: 11px; }
-    .security-note i { color: var(--olive-dark); font-size: 15px; }
-    .mobile-footer { display: none; }
-    @media (max-width: 760px) {
-      .page-shell { padding: 15px; place-items: start center; }
-      .login-layout { display: block; min-height: 0; margin: auto 0; border-radius: 22px; }
-      .story-panel { min-height: 220px; padding: 25px 24px; }
-      .story-copy { margin: 34px 0 0; max-width: 440px; }
-      .story-copy h1 { margin-bottom: 10px; font-size: 30px; }
-      .story-copy p { max-width: 400px; font-size: 13px; }
-      .story-footer { display: none; }
-      .story-panel::after { right: 12px; bottom: -8px; font-size: 75px; }
-      .form-panel { padding: 33px 24px 28px; }
-      .form-header p { margin-bottom: 25px; }
-      .mobile-footer { display: block; margin-top: 24px; color: #aa9a8f; text-align: center; font-size: 10px; }
+
+    .brand-name {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.07em;
     }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+    .story-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 330px;
+      margin: auto 0;
+    }
+
+    .story-kicker {
+      margin: 0 0 18px;
+      color: #c7d49f;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .story-copy h1 {
+      margin: 0 0 17px;
+      color: #fffaf2;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(30px, 4vw, 44px);
+      letter-spacing: -.06em;
+      line-height: 1.08;
+    }
+
+    .story-copy p {
+      margin: 0;
+      color: #c7bcb1;
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .story-footer {
+      position: relative;
+      z-index: 1;
+      color: #9e8e80;
+      font-size: 11px;
+    }
+
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 54px clamp(32px, 6vw, 76px);
+    }
+
+    .form-wrap {
+      width: min(100%, 380px);
+      margin: 0 auto;
+    }
+
+    .form-kicker {
+      margin: 0 0 10px;
+      color: var(--olive-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .form-header h2 {
+      margin: 0 0 10px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(25px, 3vw, 31px);
+      letter-spacing: -.055em;
+      line-height: 1.14;
+    }
+
+    .form-header p {
+      margin: 0 0 30px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .notice {
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 0 0 20px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .notice.show {
+      display: flex;
+    }
+
+    .notice.error {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .notice.info {
+      color: var(--olive-dark);
+      background: var(--olive-soft);
+    }
+
+    .notice i {
+      flex: 0 0 auto;
+      margin-top: 1px;
+      font-size: 16px;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--espresso-soft);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap>i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #a9998d;
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 48px;
+      padding: 0 44px;
+      color: var(--espresso);
+      background: #fffdf9;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: 0;
+      font-size: 13px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    .input-wrap input::placeholder {
+      color: #b6a99f;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--olive);
+      box-shadow: 0 0 0 4px rgba(132, 148, 95, .13);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 5px;
+      top: 5px;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+    }
+
+    .toggle-password:hover,
+    .toggle-password:focus-visible {
+      color: var(--olive-dark);
+      background: var(--olive-soft);
+      outline: 0;
+    }
+
+    .field-error {
+      display: block;
+      min-height: 15px;
+      padding: 5px 2px 0;
+      color: var(--danger);
+      font-size: 11px;
+    }
+
+    .submit-button {
+      width: 100%;
+      height: 49px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 3px;
+      color: #fffdf9;
+      background: var(--olive-dark);
+      border: 0;
+      border-radius: 11px;
+      box-shadow: 0 8px 16px rgba(91, 107, 61, .2);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+
+    .submit-button:hover:not(:disabled) {
+      background: #4c5c32;
+      transform: translateY(-1px);
+      box-shadow: 0 11px 20px rgba(91, 107, 61, .24);
+    }
+
+    .submit-button:focus-visible {
+      outline: 3px solid rgba(132, 148, 95, .35);
+      outline-offset: 3px;
+    }
+
+    .submit-button:disabled {
+      cursor: wait;
+      opacity: .78;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 21px 0 0;
+      color: #a09389;
+      font-size: 11px;
+    }
+
+    .security-note i {
+      color: var(--olive-dark);
+      font-size: 15px;
+    }
+
+    .mobile-footer {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .page-shell {
+        padding: 15px;
+        place-items: start center;
+      }
+
+      .login-layout {
+        display: block;
+        min-height: 0;
+        margin: auto 0;
+        border-radius: 22px;
+      }
+
+      .story-panel {
+        min-height: 220px;
+        padding: 25px 24px;
+      }
+
+      .story-copy {
+        margin: 34px 0 0;
+        max-width: 440px;
+      }
+
+      .story-copy h1 {
+        margin-bottom: 10px;
+        font-size: 30px;
+      }
+
+      .story-copy p {
+        max-width: 400px;
+        font-size: 13px;
+      }
+
+      .story-footer {
+        display: none;
+      }
+
+      .story-panel::after {
+        right: 12px;
+        bottom: -8px;
+        font-size: 75px;
+      }
+
+      .form-panel {
+        padding: 33px 24px 28px;
+      }
+
+      .form-header p {
+        margin-bottom: 25px;
+      }
+
+      .mobile-footer {
+        display: block;
+        margin-top: 24px;
+        color: #aa9a8f;
+        text-align: center;
+        font-size: 10px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
   </style>
 </head>
+
 <body>
   <main class="page-shell">
     <section class="login-layout" aria-label="Login admin Warkopony">
@@ -201,7 +503,8 @@
               <label for="email">Alamat email</label>
               <div class="input-wrap">
                 <i class="ph ph-envelope-simple" aria-hidden="true"></i>
-                <input id="email" name="email" type="email" autocomplete="username" placeholder="nama@warkopony.id" required>
+                <input id="email" name="email" type="email" autocomplete="username" placeholder="nama@warkopony.id"
+                  required>
               </div>
               <span id="email-error" class="field-error" aria-live="polite"></span>
             </div>
@@ -209,8 +512,10 @@
               <label for="password">Kata sandi</label>
               <div class="input-wrap">
                 <i class="ph ph-lock-key" aria-hidden="true"></i>
-                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
-                <button id="toggle-password" class="toggle-password" type="button" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <input id="password" name="password" type="password" autocomplete="current-password"
+                  placeholder="Masukkan kata sandi" required>
+                <button id="toggle-password" class="toggle-password" type="button" aria-label="Tampilkan kata sandi"
+                  aria-pressed="false">
                   <i class="ph ph-eye" aria-hidden="true"></i>
                 </button>
               </div>
@@ -221,13 +526,17 @@
               <i id="submit-icon" class="ph ph-arrow-right" aria-hidden="true"></i>
             </button>
           </form>
-          <p class="security-note"><i class="ph ph-shield-check" aria-hidden="true"></i> Akses aman untuk tim Warkopony</p>
+          <p class="security-note"><i class="ph ph-shield-check" aria-hidden="true"></i> Akses aman untuk tim Warkopony
+          </p>
           <p class="mobile-footer">© 2024 Warkopony. Dibuat dengan sepenuh hati.</p>
         </div>
       </div>
     </section>
   </main>
 
+  <script>
+    window.ADMIN_API_BASE_URL = "http://localhost:3000";
+  </script>
   <script>
     (() => {
       "use strict";
@@ -394,4 +703,5 @@
     })();
   </script>
 </body>
+
 </html>
