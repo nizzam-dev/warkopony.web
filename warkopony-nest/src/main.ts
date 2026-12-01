@@ -12,7 +12,8 @@ async function bootstrap() {
   app.use(helmet());
 
   const allowedOrigins = (
-    process.env.CORS_ORIGINS ?? 'http://localhost:5173'
+    process.env.CORS_ORIGINS ??
+  'http://localhost:5500,http://127.0.0.1:5500'
   )
     .split(',')
     .map((origin) => origin.trim());
