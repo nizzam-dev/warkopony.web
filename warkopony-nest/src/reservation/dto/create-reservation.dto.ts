@@ -15,7 +15,7 @@ export class CreateReservationDto {
 
   @IsString()
   @IsNotEmpty()
-  @MaxLength(30)
+  @MaxLength(18)
   phone!: string;
 
   @IsDateString()
