@@ -72,6 +72,10 @@
       border: 0;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     .app {
       display: none;
       min-height: 100vh;
@@ -1250,13 +1254,15 @@
               </button>
             </div>
 
-            <div id="usersTableState" class="empty-state">
+            <div id="usersLoading" class="empty-state" hidden>
               <div>
                 <div class="empty-icon"><i class="ph ph-spinner-gap"></i></div>
                 <h3>Memuat pengguna…</h3>
                 <p>Mengambil data dari GET /users.</p>
               </div>
             </div>
+
+            <div id="usersTableState" class="empty-state" hidden></div>
 
             <div id="usersTableWrap" class="table-wrap" hidden>
               <table class="reservation-table">
@@ -1296,13 +1302,16 @@
                 for="reservationStatus">Filter status</label><select id="reservationStatus">
                 <option value="">Semua status teramati</option>
               </select></div>
-            <div id="reservationTableState" class="empty-state">
+            <div id="reservationLoading" class="empty-state" hidden>
               <div>
                 <div class="empty-icon"><i class="ph ph-spinner-gap"></i></div>
-                <h3>Menunggu data reservasi</h3>
-                <p>Data hanya akan ditampilkan setelah GET /reservation mengembalikan array.</p>
+                <h3>Memuat reservasi…</h3>
+                <p>Meminta data dari GET /reservation.</p>
               </div>
             </div>
+
+            <div id="reservationTableState" class="empty-state" hidden></div>
+
             <div id="reservationTableWrap" class="table-wrap" hidden>
               <table class="reservation-table">
                 <thead id="reservationHead"></thead>
@@ -1389,23 +1398,72 @@
     function logout() { TOKEN_KEYS.forEach((key) => localStorage.removeItem(key)); const loginPath = getLoginPath(); if (loginPath && loginPath !== "#") { window.location.assign(loginPath); } else { showDenied("Sesi telah diakhiri. Silakan masuk kembali untuk melanjutkan."); } }
     function showDenied(message) { $("#app").classList.remove("is-visible"); $("#accessDenied").style.display = "grid"; $("#deniedMessage").textContent = message; }
     function boot() { const session = getAdminSession(); if (!session.isAdmin) { showDenied(session.token ? "Sesi admin tidak memiliki role ADMIN atau sudah tidak valid." : "Sesi admin tidak ditemukan atau tidak valid. Masuk kembali untuk membuka ruang kerja ini."); return; } const label = session.payload.name || session.payload.email || "Admin"; $("#adminName").textContent = label; $("#adminAvatar").textContent = initials(label); $("#accessDenied").style.display = "none"; $("#app").classList.add("is-visible"); }
-    const reservationAliases = { id: ["id", "uuid", "reservationId", "reservation_id", "code", "reservationCode", "reservation_code"], name: ["name", "fullName", "full_name", "customerName", "customer_name", "guestName", "guest_name"], email: ["email", "customerEmail", "customer_email", "guestEmail", "guest_email"], phone: ["phone", "phoneNumber", "phone_number", "customerPhone", "customer_phone", "guestPhone", "guest_phone"], date: ["date", "reservationDate", "reservation_date", "bookingDate", "booking_date", "scheduledAt", "scheduled_at", "startAt", "start_at"], status: ["status", "state", "reservationStatus", "reservation_status"] };
+    const reservationAliases = {
+      id: ["id", "uuid", "reservationId", "reservation_id"],
+      bookingCode: ["bookingCode", "booking_code", "reservationCode", "reservation_code", "code"],
+      name: ["name", "fullName", "full_name", "customerName", "customer_name", "guestName", "guest_name"],
+      email: ["email", "customerEmail", "customer_email", "guestEmail", "guest_email"],
+      phone: ["phone", "phoneNumber", "phone_number", "customerPhone", "customer_phone", "guestPhone", "guest_phone"],
+      date: ["reservationAt", "reservation_at", "date", "reservationDate", "reservation_date", "bookingDate", "booking_date", "scheduledAt", "scheduled_at", "startAt", "start_at"],
+      guestCount: ["guestCount", "guest_count", "guests", "numberOfGuests", "number_of_guests"],
+      status: ["status", "state", "reservationStatus", "reservation_status"]
+    };
     let reservationRows = [];
     let selectedReservation = null;
+    let reservationsRequestId = 0;
+    let reservationsAbort = null;
+    let usersRequestId = 0;
+    let usersAbort = null;
     function firstValue(row, keys) { for (const key of keys) if (row && row[key] !== undefined && row[key] !== null && row[key] !== "") return row[key]; return undefined; }
     function reservationArray(data) { if (Array.isArray(data)) return data; if (data && Array.isArray(data.data)) return data.data; if (data && Array.isArray(data.reservations)) return data.reservations; if (data && Array.isArray(data.items)) return data.items; return null; }
-    function normalizedReservation(row, index) { const source = row && typeof row === "object" && !Array.isArray(row) ? row : { value: row }; return { source, index, id: firstValue(source, reservationAliases.id), name: firstValue(source, reservationAliases.name), email: firstValue(source, reservationAliases.email), phone: firstValue(source, reservationAliases.phone), date: firstValue(source, reservationAliases.date), status: firstValue(source, reservationAliases.status) }; }
+    function normalizedReservation(row, index) { const source = row && typeof row === "object" && !Array.isArray(row) ? row : { value: row }; return { source, index, id: firstValue(source, reservationAliases.id), bookingCode: firstValue(source, reservationAliases.bookingCode), name: firstValue(source, reservationAliases.name), email: firstValue(source, reservationAliases.email), phone: firstValue(source, reservationAliases.phone), date: firstValue(source, reservationAliases.date), guestCount: firstValue(source, reservationAliases.guestCount), status: firstValue(source, reservationAliases.status) }; }
     function reservationLabel(value) { return value === undefined ? "—" : typeof value === "object" ? JSON.stringify(value) : String(value); }
     function escapeHtml(value) { return reservationLabel(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
     function setReservationNotice(type, message) { showNotice($("#reservationNotice"), type, message); }
+    function setReservationLoading(isLoading) { $("#reservationLoading").hidden = !isLoading; if (isLoading) { $("#reservationTableState").hidden = true; $("#reservationTableWrap").hidden = true; } }
+    function setUsersLoading(isLoading) { $("#usersLoading").hidden = !isLoading; if (isLoading) { $("#usersTableState").hidden = true; $("#usersTableWrap").hidden = true; } }
     function statusValues() { return [...new Set(reservationRows.map((row) => row.status).filter((value) => value !== undefined).map(String))]; }
     function renderReservationStats() { const stats = $("#reservationStats"); const statuses = statusValues(); if (!reservationRows.length) { stats.hidden = true; return; } stats.hidden = false; stats.innerHTML = `<div class="stat-box"><span>Total terambil dari API</span><strong>${reservationRows.length}</strong></div><div class="stat-box"><span>Status berbeda</span><strong>${statuses.length}</strong></div><div class="stat-box"><span>Filter aktif</span><strong>${$("#reservationStatus").value ? 1 : 0}</strong></div>`; }
     function renderStatusFilter() { const select = $("#reservationStatus"); const current = select.value; select.replaceChildren(new Option("Semua status teramati", "")); statusValues().forEach((status) => select.append(new Option(status, status))); select.value = statusValues().includes(current) ? current : ""; }
-    function renderReservationTable() { const query = $("#reservationSearch").value.trim().toLowerCase(); const status = $("#reservationStatus").value; const rows = reservationRows.filter((row) => (!status || String(row.status) === status) && (!query || Object.values(row.source).some((value) => String(value).toLowerCase().includes(query)))); const fields = [{ key: "id", label: "ID / kode" }, { key: "name", label: "Nama" }, { key: "email", label: "Email" }, { key: "phone", label: "Telepon" }, { key: "date", label: "Tanggal" }, { key: "status", label: "Status" }].filter((field) => reservationRows.some((row) => row[field.key] !== undefined)); $("#reservationHead").innerHTML = `<tr>${fields.map((field) => `<th>${field.label}</th>`).join("")}<th>Aksi</th></tr>`; $("#reservationBody").replaceChildren(); rows.forEach((row) => { const tr = document.createElement("tr"); fields.forEach((field) => { const td = document.createElement("td"); td.textContent = reservationLabel(row[field.key]); tr.append(td); }); const action = document.createElement("td"); const button = document.createElement("button"); button.className = "table-action"; button.type = "button"; button.textContent = "Detail"; button.addEventListener("click", () => openReservation(row)); action.append(button); tr.append(action); $("#reservationBody").append(tr); }); $("#reservationTableWrap").hidden = !rows.length; $("#reservationTableState").hidden = Boolean(rows.length); if (!rows.length) { $("#reservationTableState").innerHTML = `<div><div class="empty-icon"><i class="ph ph-magnifying-glass"></i></div><h3>${reservationRows.length ? "Tidak ada hasil" : "Belum ada reservasi"}</h3><p>${reservationRows.length ? "Ubah pencarian atau filter status." : "GET /reservation mengembalikan array kosong."}</p></div>`; } renderReservationStats(); }
-    function openReservation(row) { selectedReservation = row; const details = [{ label: "ID / kode", value: row.id }, { label: "Nama", value: row.name }, { label: "Email", value: row.email }, { label: "Telepon", value: row.phone }, { label: "Tanggal", value: row.date }, { label: "Status", value: row.status }].filter((item) => item.value !== undefined); $("#reservationDetail").innerHTML = details.length ? `<dl class="detail-list">${details.map((item) => `<div><dt>${item.label}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}</dl>` : `<div class="empty-state"><div><h3>Detail tidak tersedia</h3><p>Backend tidak mengembalikan field yang dapat ditampilkan.</p></div></div>`; const statuses = statusValues(); const update = $("#updateReservationStatus"); update.hidden = !(row.id !== undefined && row.status !== undefined && statuses.length > 0); update.textContent = "Ubah status"; $("#reservationModal").classList.add("open"); }
-    async function loadReservations() { $("#reservationTableState").hidden = false; $("#reservationTableState").innerHTML = `<div><div class="empty-icon"><i class="ph ph-spinner-gap"></i></div><h3>Memuat reservasi…</h3><p>Meminta data dari GET /reservation.</p></div>`; $("#reservationTableWrap").hidden = true; try { const data = await window.WarkoponyReservationApi.listReservations(); const rows = reservationArray(data); if (!rows) throw new Error("Respons GET /reservation tidak mengembalikan array yang dapat dibaca."); reservationRows = rows.map(normalizedReservation); renderStatusFilter(); renderReservationTable(); setReservationNotice("success", `${rows.length} data reservasi diterima dari backend.`); } catch (error) { if (error.status === 401 || error.status === 403) setReservationNotice("error", `${error.message} ${window.WarkoponyReservationApi.loginPath() ? "Gunakan tombol keluar untuk kembali ke login." : ""}`); else setReservationNotice("error", error.message); $("#reservationTableState").hidden = false; $("#reservationTableState").innerHTML = `<div><div class="empty-icon"><i class="ph ph-warning"></i></div><h3>Reservasi belum dapat dimuat</h3><p>${escapeHtml(error.message)}</p></div>`; } }
-    async function updateReservation() { const statuses = statusValues(); if (!selectedReservation || selectedReservation.id === undefined || selectedReservation.status === undefined || !statuses.length) return; const next = window.prompt(`Pilih status yang sudah teramati:\n${statuses.join(", ")}`, String(selectedReservation.status)); if (!next || !statuses.includes(next) || next === String(selectedReservation.status) || !window.confirm(`Kirim perubahan status menjadi “${next}”?`)) return; const button = $("#updateReservationStatus"); button.disabled = true; button.textContent = "Menyimpan…"; try { await window.WarkoponyReservationApi.updateStatus(selectedReservation.id, next); $("#reservationModal").classList.remove("open"); setReservationNotice("success", "Status berhasil dikirim. Daftar diperbarui dari backend."); await loadReservations(); } catch (error) { setReservationNotice("error", error.message); } finally { button.disabled = false; button.textContent = "Ubah status"; } }
-    function setView(view) { const target = view === "users" ? "usersView" : view === "reservations" ? "reservationsView" : "overviewView"; $$(".view").forEach((node) => node.classList.toggle("active", node.id === target)); $$(".nav-link").forEach((node) => node.classList.toggle("active", node.dataset.view === view)); $("#breadcrumb").textContent = view === "users" ? "Manajemen Pengguna" : view === "reservations" ? "Reservasi" : "Ringkasan"; $("#sidebar").classList.remove("open"); window.location.hash = view; if (view === "reservations" && !reservationRows.length) loadReservations(); }
+    function renderReservationTable() { if (!$("#reservationLoading").hidden) return; const query = $("#reservationSearch").value.trim().toLowerCase(); const status = $("#reservationStatus").value; const rows = reservationRows.filter((row) => (!status || String(row.status) === status) && (!query || Object.values(row.source).some((value) => String(value).toLowerCase().includes(query)))); const fields = [{ key: "bookingCode", label: "Kode booking" }, { key: "name", label: "Nama" }, { key: "phone", label: "Telepon" }, { key: "date", label: "Tanggal reservasi" }, { key: "guestCount", label: "Tamu" }, { key: "status", label: "Status" }].filter((field) => reservationRows.some((row) => row[field.key] !== undefined)); $("#reservationHead").innerHTML = `<tr>${fields.map((field) => `<th>${field.label}</th>`).join("")}<th>Aksi</th></tr>`; $("#reservationBody").replaceChildren(); rows.forEach((row) => { const tr = document.createElement("tr"); fields.forEach((field) => { const td = document.createElement("td"); td.textContent = reservationLabel(row[field.key]); tr.append(td); }); const action = document.createElement("td"); const button = document.createElement("button"); button.className = "table-action"; button.type = "button"; button.textContent = "Detail"; button.addEventListener("click", () => openReservation(row)); action.append(button); tr.append(action); $("#reservationBody").append(tr); }); $("#reservationTableWrap").hidden = !rows.length; $("#reservationTableState").hidden = Boolean(rows.length); if (!rows.length) { $("#reservationTableState").innerHTML = `<div><div class="empty-icon"><i class="ph ph-magnifying-glass"></i></div><h3>${reservationRows.length ? "Tidak ada hasil" : "Belum ada reservasi"}</h3><p>${reservationRows.length ? "Ubah pencarian atau filter status." : "GET /reservation mengembalikan array kosong."}</p></div>`; } renderReservationStats(); }
+    function openReservation(row) { selectedReservation = row; const details = [{ label: "ID", value: row.id }, { label: "Kode booking", value: row.bookingCode }, { label: "Nama", value: row.name }, { label: "Email", value: row.email }, { label: "Telepon", value: row.phone }, { label: "Tanggal", value: row.date }, { label: "Jumlah tamu", value: row.guestCount }, { label: "Status", value: row.status }].filter((item) => item.value !== undefined); $("#reservationDetail").innerHTML = details.length ? `<dl class="detail-list">${details.map((item) => `<div><dt>${item.label}</dt><dd>${escapeHtml(item.value)}</dd></div>`).join("")}</dl>` : `<div class="empty-state"><div><h3>Detail tidak tersedia</h3><p>Backend tidak mengembalikan field yang dapat ditampilkan.</p></div></div>`; const statuses = statusValues(); const update = $("#updateReservationStatus"); update.hidden = !(row.id !== undefined && row.status !== undefined && statuses.length > 0); update.textContent = "Ubah status"; $("#reservationModal").classList.add("open"); }
+    async function loadReservations() {
+      const requestId = ++reservationsRequestId;
+      if (reservationsAbort) reservationsAbort.abort();
+      const controller = new AbortController();
+      reservationsAbort = controller;
+      let timedOut = false;
+      const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
+      setReservationLoading(true);
+      try {
+        const data = await window.WarkoponyReservationApi.listReservations({ signal: controller.signal });
+        if (requestId !== reservationsRequestId) return;
+        const rows = reservationArray(data);
+        if (!rows) throw new Error("Respons GET /reservation tidak mengembalikan array yang dapat dibaca.");
+        reservationRows = rows.map(normalizedReservation);
+        renderStatusFilter();
+        setReservationLoading(false);
+        renderReservationTable();
+        setReservationNotice("success", `${rows.length} data reservasi diterima dari backend.`);
+      } catch (error) {
+        if (requestId !== reservationsRequestId) return;
+        setReservationLoading(false);
+        const message = timedOut ? "Permintaan melebihi 15 detik. Periksa koneksi lalu coba lagi." : error.message;
+        if (error.status === 401 || error.status === 403) setReservationNotice("error", `${message} ${window.WarkoponyReservationApi.loginPath() ? "Gunakan tombol keluar untuk kembali ke login." : ""}`);
+        else setReservationNotice("error", message);
+        $("#reservationTableWrap").hidden = true;
+        $("#reservationTableState").hidden = false;
+        $("#reservationTableState").innerHTML = `<div><div class="empty-icon"><i class="ph ph-warning"></i></div><h3>Reservasi belum dapat dimuat</h3><p>${escapeHtml(message)}</p><button class="primary-btn" type="button" data-retry-reservations>Coba lagi</button></div>`;
+      } finally {
+        clearTimeout(timeoutId);
+        if (requestId === reservationsRequestId) {
+          if (reservationsAbort === controller) reservationsAbort = null;
+          setReservationLoading(false);
+        }
+      }
+    }
+    async function updateReservation() { const statuses = ["PENDING", "CONFIRMED", "CANCELLED"]; if (!selectedReservation || selectedReservation.id === undefined || selectedReservation.status === undefined) return; const next = window.prompt(`Pilih status:\n${statuses.join(", ")}`, String(selectedReservation.status)); if (!next || !statuses.includes(next) || next === String(selectedReservation.status) || !window.confirm(`Kirim perubahan status menjadi “${next}”?`)) return; const button = $("#updateReservationStatus"); button.disabled = true; button.textContent = "Menyimpan…"; try { await window.WarkoponyReservationApi.updateStatus(selectedReservation.id, next); $("#reservationModal").classList.remove("open"); setReservationNotice("success", "Status berhasil dikirim. Daftar diperbarui dari backend."); await loadReservations(); } catch (error) { setReservationNotice("error", error.message); } finally { button.disabled = false; button.textContent = "Ubah status"; } }
+    function setView(view) { const target = view === "users" ? "usersView" : view === "reservations" ? "reservationsView" : "overviewView"; $$(".view").forEach((node) => node.classList.toggle("active", node.id === target)); $$(".nav-link").forEach((node) => node.classList.toggle("active", node.dataset.view === view)); $("#breadcrumb").textContent = view === "users" ? "Manajemen Pengguna" : view === "reservations" ? "Reservasi" : "Ringkasan"; $("#sidebar").classList.remove("open"); window.location.hash = view; if (view === "users") loadUsers(); if (view === "reservations" && !reservationRows.length) loadReservations(); }
     function openModal() { $("#userModal").classList.add("open"); $("#userName").focus(); }
     function closeModal() { $("#userModal").classList.remove("open"); resetForm(); }
     function showNotice(node, type, message) { node.className = `notice show ${type}`; node.replaceChildren(); const icon = document.createElement("i"); icon.className = `ph ${type === "success" ? "ph-check-circle" : "ph-warning-circle"}`; const text = document.createElement("span"); text.textContent = message; node.append(icon, text); }
@@ -1431,7 +1489,8 @@
             },
           }
         );
-      } catch {
+      } catch (error) {
+        if (error?.name === "AbortError") throw error;
         throw new Error("Server tidak dapat dihubungi. Periksa koneksi atau base URL API.");
       }
 
@@ -1483,7 +1542,8 @@
       }).format(date);
     }
 
-    function showUsersState(title, description, icon = "ph-spinner-gap") {
+    function showUsersState(title, description, icon = "ph-spinner-gap", retry = false) {
+      $("#usersLoading").hidden = true;
       $("#usersTableState").hidden = false;
       $("#usersTableWrap").hidden = true;
 
@@ -1492,6 +1552,7 @@
       <div class="empty-icon"><i class="ph ${icon}"></i></div>
       <h3>${escapeHtml(title)}</h3>
       <p>${escapeHtml(description)}</p>
+      ${retry ? '<button class="primary-btn" type="button" data-retry-users>Coba lagi</button>' : ""}
     </div>
   `;
     }
@@ -1556,19 +1617,26 @@
     }
 
     async function loadUsers() {
-      showUsersState(
-        "Memuat pengguna…",
-        "Mengambil data dari GET /users."
-      );
+      const requestId = ++usersRequestId;
+      if (usersAbort) usersAbort.abort();
+      const controller = new AbortController();
+      usersAbort = controller;
+      let timedOut = false;
+      const timeoutId = setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
+
+      setUsersLoading(true);
 
       try {
-        const response = await adminApiRequest("/users");
+        const response = await adminApiRequest("/users", { signal: controller.signal });
+
+        if (requestId !== usersRequestId) return;
 
         if (!Array.isArray(response?.data)) {
           throw new Error("Respons GET /users tidak memiliki array data.");
         }
 
         userRows = response.data;
+        setUsersLoading(false);
         renderUsers();
 
         showNotice(
@@ -1577,15 +1645,26 @@
           `${userRows.length} pengguna berhasil dimuat.`
         );
       } catch (error) {
+        if (requestId !== usersRequestId) return;
+
+        setUsersLoading(false);
         userRows = [];
+        const message = timedOut ? "Permintaan melebihi 15 detik. Periksa koneksi lalu coba lagi." : error.message;
 
         showUsersState(
           "Pengguna belum dapat dimuat",
-          error.message,
-          "ph-warning"
+          message,
+          "ph-warning",
+          true
         );
 
-        showNotice($("#pageNotice"), "error", error.message);
+        showNotice($("#pageNotice"), "error", message);
+      } finally {
+        clearTimeout(timeoutId);
+        if (requestId === usersRequestId) {
+          if (usersAbort === controller) usersAbort = null;
+          setUsersLoading(false);
+        }
       }
     }
 
@@ -1613,16 +1692,55 @@
       }
     }
 
-    async function submitUser(event) { event.preventDefault(); const result = validateForm(); if (!result.valid) return; const button = $("#submitUser"); const original = button.innerHTML; button.disabled = true; button.innerHTML = '<i class="ph ph-spinner-gap"></i> Menyimpan…'; $("#formNotice").className = "notice"; try { const endpoint = `${getApiBase().replace(/\/$/, "")}/users`; const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${tokenFromStorage()}` }, body: JSON.stringify(result.values) }); let data = null; try { data = await response.json(); } catch { /* Backend may return an empty body. */ } if (!response.ok) { const message = response.status === 401 || response.status === 403 ? "Sesi tidak memiliki izin untuk melakukan aksi ini." : response.status === 409 ? "Email tersebut sudah terdaftar." : data?.message || data?.error || "Pengguna belum dapat disimpan. Periksa data dan coba lagi."; throw new Error(message); } closeModal(); setView("users"); showNotice($("#pageNotice"), "success", "Pengguna berhasil dikirim ke backend."); } catch (error) { const message = error instanceof TypeError ? "Server tidak dapat dihubungi. Periksa koneksi atau base URL API." : error.message; showNotice($("#formNotice"), "error", message); } finally { button.disabled = false; button.innerHTML = original; } }
+    async function submitUser(event) {
+      event.preventDefault();
+
+      const result = validateForm();
+      if (!result.valid) return;
+
+      const button = $("#submitUser");
+      const original = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="ph ph-spinner-gap"></i> Menyimpan…';
+      $("#formNotice").className = "notice";
+
+      try {
+        await adminApiRequest("/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: String(result.values.name).trim(),
+            email: String(result.values.email).trim(),
+            password: result.values.password,
+            role: result.values.role,
+          }),
+        });
+
+        closeModal();
+        setView("users");
+        showNotice($("#pageNotice"), "success", "Pengguna berhasil dibuat.");
+      } catch (error) {
+        showNotice($("#formNotice"), "error", error.message);
+      } finally {
+        button.disabled = false;
+        button.innerHTML = original;
+      }
+    }
     $$(".nav-link").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
     $$('[data-view-link="users"]').forEach((link) => link.addEventListener("click", (event) => { event.preventDefault(); setView("users"); }));
     $$('[data-open-modal]').forEach((button) => button.addEventListener("click", openModal));
     $("#closeModal").addEventListener("click", closeModal); $("#cancelModal").addEventListener("click", closeModal); $("#userModal").addEventListener("click", (event) => { if (event.target === $("#userModal")) closeModal(); });
     $("#togglePassword").addEventListener("click", () => { const input = $("#userPassword"); const visible = input.type === "text"; input.type = visible ? "password" : "text"; $("#togglePassword").innerHTML = `<i class="ph ${visible ? "ph-eye" : "ph-eye-slash"}"></i>`; $("#togglePassword").setAttribute("aria-label", visible ? "Tampilkan password" : "Sembunyikan password"); });
     $("#userForm").addEventListener("submit", submitUser); $("#logoutButton").addEventListener("click", logout); $("#deniedLogout").addEventListener("click", logout); $("#mobileMenu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
-    $("#refreshReservations").addEventListener("click", loadReservations); $("#reservationSearch").addEventListener("input", renderReservationTable); $("#reservationStatus").addEventListener("change", renderReservationTable); $("#closeReservationModal").addEventListener("click", () => $("#reservationModal").classList.remove("open")); $("#cancelReservationModal").addEventListener("click", () => $("#reservationModal").classList.remove("open")); $("#updateReservationStatus").addEventListener("click", updateReservation); $("#reservationModal").addEventListener("click", (event) => { if (event.target === $("#reservationModal")) $("#reservationModal").classList.remove("open"); });
+    $("#refreshUsers").addEventListener("click", loadUsers); $("#refreshReservations").addEventListener("click", loadReservations); $("#reservationSearch").addEventListener("input", renderReservationTable); $("#reservationStatus").addEventListener("change", renderReservationTable); $("#closeReservationModal").addEventListener("click", () => $("#reservationModal").classList.remove("open")); $("#cancelReservationModal").addEventListener("click", () => $("#reservationModal").classList.remove("open")); $("#updateReservationStatus").addEventListener("click", updateReservation); $("#reservationModal").addEventListener("click", (event) => { if (event.target === $("#reservationModal")) $("#reservationModal").classList.remove("open"); });
     document.addEventListener("keydown", (event) => { if (event.key === "Escape" && $("#userModal").classList.contains("open")) closeModal(); });
+    $("#reservationTableState").addEventListener("click", (event) => { if (event.target.closest("[data-retry-reservations]")) loadReservations(); });
+    $("#usersTableState").addEventListener("click", (event) => { if (event.target.closest("[data-retry-users]")) loadUsers(); });
+    function viewFromHash() { const hash = window.location.hash.replace(/^#/, ""); return hash === "users" || hash === "reservations" ? hash : "overview"; }
+    function handleHashView() { if (!getAdminSession().isAdmin) return; const view = viewFromHash(); const active = $(`.nav-link[data-view="${view}"]`); if (active && active.classList.contains("active")) return; setView(view); }
     boot();
+    handleHashView();
+    window.addEventListener("hashchange", handleHashView);
   </script>
 </body>
 

@@ -53,6 +53,7 @@
     try {
       response = await window.fetch(`${apiBase()}${path}`, Object.assign({ headers: { Accept: "application/json", Authorization: `Bearer ${tokenFromStorage()}` } }, options || {}));
     } catch (_error) {
+      if (_error && _error.name === "AbortError") throw _error;
       throw new Error("Server tidak dapat dihubungi. Periksa koneksi atau base URL API.");
     }
     let data = null;
@@ -70,7 +71,7 @@
     return data;
   }
 
-  function listReservations() { return request("/reservation"); }
+  function listReservations(options) { return request("/reservation", options); }
 
   function updateStatus(id, status) {
     if (!id || status === undefined || status === null || status === "") return Promise.reject(new Error("Reservasi atau status belum tersedia."));

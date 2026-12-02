@@ -3,6 +3,7 @@ import {
   IsNotEmpty,
   IsDateString,
   Min,
+  Max,
   IsInt,
   MaxLength,
 } from 'class-validator';
@@ -10,7 +11,7 @@ import {
 export class CreateReservationDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(150)
+  @MaxLength(50)
   name!: string;
 
   @IsString()
@@ -22,7 +23,8 @@ export class CreateReservationDto {
   @IsNotEmpty()
   reservationAt!: string;
 
-  @IsInt()
-  @Min(1)
+  @IsInt({ message: 'Jumlah orang harus berupa bilangan bulat.' })
+  @Min(1, { message: 'Jumlah orang minimal 1.' })
+  @Max(20, { message: 'Maksimal 20 orang per reservasi.' })
   guestCount!: number;
 }
