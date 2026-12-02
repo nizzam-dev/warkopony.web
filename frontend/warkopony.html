@@ -73,12 +73,13 @@
 
     <!-- ================= NAVBAR ================= -->
     <nav id="navbar"
-        class="fixed w-full z-50 transition-all duration-300 bg-base/90 backdrop-blur-md border-b border-dark/5">
+        class="fixed w-full z-50 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-dark/5">
         <div class="max-w-7xl mx-auto px-6 lg:px-12">
             <div class="flex justify-between items-center h-20 transition-all">
                 <!-- Logo -->
-                <a href="#" class="font-heading font-bold text-2xl tracking-tighter text-brown">
-                    WARKOPONY<span class="text-olive">.</span>
+                <a href="#" class="inline-flex items-center" aria-label="Warkopony">
+                    <img src="assets/img/logo_teks_landingpage.jpeg" alt="Warkopony"
+                        class="block w-[130px] h-auto object-contain md:w-[140px]">
                 </a>
 
                 <!-- Desktop Menu -->
@@ -92,6 +93,8 @@
                         class="text-dark hover:text-olive font-medium transition-colors text-sm uppercase tracking-wider">Galeri</a>
                     <a href="#lokasi"
                         class="text-dark hover:text-olive font-medium transition-colors text-sm uppercase tracking-wider">Lokasi</a>
+                    <a href="cek-reservasi.html"
+                        class="text-dark hover:text-olive font-medium transition-colors text-sm uppercase tracking-wider">Cek Reservasi</a>
                 </div>
 
                 <!-- CTA Desktop -->
@@ -116,6 +119,7 @@
             <a href="#tentang" class="mobile-link font-heading font-bold text-xl text-brown">Tentang Kami</a>
             <a href="#galeri" class="mobile-link font-heading font-bold text-xl text-brown">Galeri</a>
             <a href="#lokasi" class="mobile-link font-heading font-bold text-xl text-brown">Lokasi</a>
+            <a href="cek-reservasi.html" class="mobile-link font-heading font-bold text-xl text-brown">Cek Reservasi</a>
             <button onclick="toggleModal('modal-reservasi'); toggleMenu();"
                 class="mt-2 bg-olive text-white text-center py-3 rounded-xl font-bold">Reservasi</button>
         </div>
@@ -172,7 +176,7 @@
                 <div
                     class="group bg-base rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-dark/5">
                     <div class="h-64 img-hover-zoom">
-                        <img src="assets/img/kopi_susu.jpeg" alt="Kopi Susu Aren" class="w-full h-full object-cover">
+                        <img src="assets/img/kopi_susu.jpeg" alt="Kopi Susu pony" class="w-full h-full object-cover">
                     </div>
                     <div class="p-8">
                         <h3 class="font-heading text-2xl font-bold text-brown mb-2">Kopi Susu Pony</h3>
@@ -186,7 +190,7 @@
                 <div
                     class="group bg-base rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-dark/5">
                     <div class="h-64 img-hover-zoom">
-                        <img src="assets/img/matcha.jpeg" alt="Matcha Latte" class="w-full h-full object-cover">
+                        <img src="assets/img/matcha.jpeg" alt="Matcha" class="w-full h-full object-cover">
                     </div>
                     <div class="p-8">
                         <h3 class="font-heading text-2xl font-bold text-brown mb-2">Matcha</h3>
@@ -200,7 +204,7 @@
                 <div
                     class="group bg-base rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-dark/5">
                     <div class="h-64 img-hover-zoom">
-                        <img src="assets/img/bolognais.jpeg" alt="Roti Bakar Artisan"
+                        <img src="assets/img/bolognais.jpeg" alt="bolognais"
                             class="w-full h-full object-cover">
                     </div>
                     <div class="p-8">
@@ -222,6 +226,34 @@
                         <h3 class="font-heading text-2xl font-bold text-brown mb-2">Nasi Goreng Ayam</h3>
                         <p class="text-dark/60 text-sm leading-relaxed mb-4">Aroma Nasi Goreng yang sangat khas dan
                             dipadukan dengan rasa ayam yang sangat lezat</p>
+                        <div class="font-heading font-bold text-olive text-xl">Rp 16.000</div>
+                    </div>
+                </div>
+
+                <!-- kartu menu 5 -->
+                <div
+                    class="group bg-base rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-dark/5">
+                    <div class="h-64 img-hover-zoom">
+                        <img src="assets/img/soklat.jpeg" alt="Soklat"
+                            class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-8">
+                        <h3 class="font-heading text-2xl font-bold text-brown mb-2">Soklat</h3>
+                        <p class="text-dark/60 text-sm leading-relaxed mb-4">Es coklat creamy dengan rasa manis yang pas,menyegarkan,dan nikmat di setiap tegukan</p>
+                        <div class="font-heading font-bold text-olive text-xl">Rp 15.000</div>
+                    </div>
+                </div>
+
+                <!-- kartu menu 6 -->
+                <div
+                    class="group bg-base rounded-3xl overflow-hidden shadow-card hover:shadow-soft transition-all duration-300 border border-dark/5">
+                    <div class="h-64 img-hover-zoom">
+                        <img src="assets/img/nasi_goreng_ayam.jpeg" alt="Nasi Goreng Ayam"
+                            class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-8">
+                        <h3 class="font-heading text-2xl font-bold text-brown mb-2">Nasi Goreng Ayam</h3>
+                        <p class="text-dark/60 text-sm leading-relaxed mb-4">Aroma Nasi Goreng yang sangat khas dan dipadukan dengan rasa ayam yang sangat lezat</p>
                         <div class="font-heading font-bold text-olive text-xl">Rp 16.000</div>
                     </div>
                 </div>
@@ -268,7 +300,7 @@
                     Warkopony.</p>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6 auto-rows-[250px]">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 auto-rows-[180px]">
                 <div class="col-span-2 row-span-2 rounded-3xl overflow-hidden group img-hover-zoom">
                     <img src="assets/img/depan.jpeg" alt="outdoor" class="w-full h-full object-cover">
                 </div>
@@ -277,6 +309,39 @@
                 </div>
                 <div class="rounded-3xl overflow-hidden group img-hover-zoom">
                     <img src="assets/img/restroom.jpeg" alt="Area Duduk Luar" class="w-full h-full object-cover">
+                </div>
+                <div class="rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 04</span>
+                </div>
+                <div class="rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 05</span>
+                </div>
+                <div class="col-span-2 rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 06</span>
+                </div>
+                <div class="col-span-2 rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 07</span>
+                </div>
+                <div class="row-span-2 rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 08</span>
+                </div>
+                <div class="row-span-2 rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 09</span>
+                </div>
+                <div class="rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 10</span>
+                </div>
+                <div class="rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 11</span>
+                </div>
+                <div class="col-span-2 row-span-2 rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 12</span>
+                </div>
+                <div class="rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 13</span>
+                </div>
+                <div class="rounded-3xl overflow-hidden group img-hover-zoom bg-base border border-dark/10 flex items-center justify-center">
+                    <span class="text-dark/40 text-sm font-medium">Tambahkan foto 14</span>
                 </div>
             </div>
         </div>
@@ -321,6 +386,30 @@
                                     +62 822-3131-6630
                                 </a>
                                 <a href="#" class="text-dark/70 hover:text-brown transition-colors text-sm block mt-1">
+                                    @warkopony.id
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <i class="ph-fill ph-instagram-logo text-2xl text-dark shrink-0 mt-1" aria-hidden="true"></i>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg text-brown mb-1">Instagram</h4>
+                                <a href="https://instagram.com/warkopony.id" target="_blank" rel="noopener noreferrer"
+                                    aria-label="Instagram Warkopony"
+                                    class="text-olive hover:text-brown transition-colors text-sm font-bold block">
+                                    @warkopony.id
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <i class="ph-fill ph-tiktok-logo text-2xl text-dark shrink-0 mt-1" aria-hidden="true"></i>
+                            <div>
+                                <h4 class="font-heading font-bold text-lg text-brown mb-1">TikTok</h4>
+                                <a href="https://www.tiktok.com/@warkopony.id" target="_blank" rel="noopener noreferrer"
+                                    aria-label="TikTok Warkopony"
+                                    class="text-olive hover:text-brown transition-colors text-sm font-bold block">
                                     @warkopony.id
                                 </a>
                             </div>

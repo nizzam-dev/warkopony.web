@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cek detail reservasi Warkopony dengan kode booking Anda.">
+    <title>Cek Reservasi | Warkopony</title>
+    <link rel="icon" type="image/png" href="assets/img/warkopony_logo.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { base: '#F5F0E6', surface: '#FFFFFF', dark: '#252525', olive: '#75845A', 'olive-hover': '#63704c', brown: '#392A22' },
+                    fontFamily: { body: ['"DM Sans"', 'sans-serif'], heading: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    boxShadow: { soft: '0 20px 60px -18px rgba(57,42,34,0.22)' }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+        .focus-ring:focus-visible { outline: 3px solid rgba(117,132,90,.45); outline-offset: 3px; }
+        .result-card { animation: card-in .35s ease-out both; }
+        @keyframes card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+
+<body class="min-h-screen bg-base text-dark font-body">
+    <header class="border-b border-dark/5 bg-surface/80 backdrop-blur-md">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-5 lg:px-12">
+            <a href="warkopony.html" class="focus-ring inline-flex items-center rounded-lg" aria-label="Kembali ke halaman utama Warkopony">
+                <img src="assets/img/logo_teks_landingpage.jpeg" alt="Warkopony" class="block w-[130px] object-contain md:w-[140px]">
+            </a>
+            <a href="warkopony.html" class="focus-ring inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-brown transition-colors hover:bg-base hover:text-olive">
+                <i class="ph ph-arrow-left" aria-hidden="true"></i>
+                <span>Kembali ke Beranda</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="mx-auto flex min-h-[calc(100vh-157px)] max-w-6xl items-center px-6 py-16 lg:px-12 lg:py-24">
+        <div class="grid w-full items-center gap-14 lg:grid-cols-[.9fr_1.1fr] lg:gap-24">
+            <section>
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full bg-olive/10 px-4 py-2 text-sm font-bold text-olive">
+                    <i class="ph-fill ph-coffee" aria-hidden="true"></i>
+                    Warkopony
+                </div>
+                <h1 class="max-w-xl font-heading text-4xl font-extrabold leading-tight tracking-tight text-brown sm:text-5xl lg:text-6xl">
+                    Cek Reservasi<span class="text-olive">.</span>
+                </h1>
+                <p class="mt-6 max-w-lg text-lg leading-relaxed text-dark/65">
+                    Masukkan kode booking untuk melihat detail reservasi dan memastikan meja Anda siap menyambut.
+                </p>
+                <div class="mt-8 hidden items-center gap-3 text-sm text-dark/55 sm:flex">
+                    <i class="ph ph-shield-check text-xl text-olive" aria-hidden="true"></i>
+                    Data reservasi ditampilkan secara aman dan ringkas.
+                </div>
+            </section>
+
+            <section class="rounded-[2rem] bg-surface p-6 shadow-soft sm:p-10">
+                <form id="check-form" novalidate>
+                    <div class="mb-7">
+                        <p class="font-heading text-sm font-bold uppercase tracking-[.18em] text-olive">Booking Anda</p>
+                        <h2 class="mt-2 font-heading text-2xl font-bold text-brown sm:text-3xl">Temukan reservasi</h2>
+                    </div>
+                    <label for="booking-code" class="mb-2 block text-sm font-bold text-brown">Kode booking</label>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <input id="booking-code" name="code" type="text" autocomplete="off" spellcheck="false" placeholder="Contoh: WKO-12345" required
+                            class="focus-ring min-w-0 flex-1 rounded-xl border border-dark/15 bg-base px-4 py-3.5 font-medium uppercase tracking-wider text-brown placeholder:normal-case placeholder:tracking-normal placeholder:text-dark/35 focus:border-olive focus:outline-none"
+                            aria-describedby="form-message">
+                        <button id="submit-button" type="submit" class="focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-olive px-6 py-3.5 font-bold text-white transition-colors hover:bg-olive-hover disabled:cursor-not-allowed disabled:opacity-60">
+                            <i id="submit-icon" class="ph ph-magnifying-glass" aria-hidden="true"></i>
+                            <span id="submit-label">Cek Sekarang</span>
+                        </button>
+                    </div>
+                    <p id="form-message" class="mt-3 min-h-5 text-sm" aria-live="polite"></p>
+                </form>
+
+                <div id="result" class="mt-8 hidden border-t border-dark/10 pt-8" aria-live="polite"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="border-t border-dark/5 px-6 py-6 text-center text-xs text-dark/45">
+        Warkopony &middot; Tempat singgah, tempat cerita.
+    </footer>
+
+    <script>
+        const API_BASE_URL = "http://localhost:3000";
+        const form = document.getElementById("check-form");
+        const codeInput = document.getElementById("booking-code");
+        const message = document.getElementById("form-message");
+        const result = document.getElementById("result");
+        const submitButton = document.getElementById("submit-button");
+        const submitLabel = document.getElementById("submit-label");
+        const submitIcon = document.getElementById("submit-icon");
+
+        function setMessage(text, type) {
+            message.textContent = text;
+            message.className = `mt-3 min-h-5 text-sm ${type === "error" ? "text-red-700" : "text-dark/55"}`;
+        }
+
+        function setLoading(loading) {
+            submitButton.disabled = loading;
+            submitLabel.textContent = loading ? "Memeriksa..." : "Cek Sekarang";
+            submitIcon.className = loading ? "ph ph-spinner animate-spin" : "ph ph-magnifying-glass";
+        }
+
+        function statusLabel(status) {
+            const labels = { PENDING: "Menunggu konfirmasi", CONFIRMED: "Dikonfirmasi", CANCELLED: "Dibatalkan", COMPLETED: "Selesai" };
+            return labels[String(status || "").toUpperCase()] || String(status || "Belum tersedia");
+        }
+
+        function renderResult(data) {
+            result.replaceChildren();
+            const heading = document.createElement("p");
+            heading.className = "text-sm font-bold uppercase tracking-[.18em] text-olive";
+            heading.textContent = "Detail reservasi";
+            const title = document.createElement("h3");
+            title.className = "mt-2 font-heading text-2xl font-bold text-brown";
+            title.textContent = `Halo, ${data.name || "Tamu Warkopony"}`;
+            const grid = document.createElement("dl");
+            grid.className = "mt-6 grid gap-4 sm:grid-cols-2";
+            const fields = [["Kode booking", data.code], ["Jumlah tamu", `${data.guests ?? "-"} orang`], ["Tanggal reservasi", data.date], ["Status", statusLabel(data.status)]];
+            fields.forEach(([label, value], index) => {
+                const item = document.createElement("div");
+                item.className = "rounded-xl bg-base px-4 py-3";
+                const dt = document.createElement("dt");
+                dt.className = "text-xs font-bold uppercase tracking-wider text-dark/45";
+                dt.textContent = label;
+                const dd = document.createElement("dd");
+                dd.className = index === 3 ? "mt-1 font-bold text-olive" : "mt-1 font-bold text-brown";
+                dd.textContent = value || "-";
+                item.append(dt, dd);
+                grid.appendChild(item);
+            });
+            result.append(heading, title, grid);
+            result.classList.remove("hidden");
+            result.classList.add("result-card");
+        }
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const code = codeInput.value.trim();
+            result.classList.add("hidden");
+            if (!code) {
+                setMessage("Masukkan kode booking terlebih dahulu.", "error");
+                codeInput.focus();
+                return;
+            }
+            setMessage("Sedang mencari data reservasi...", "info");
+            setLoading(true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/reservation/${encodeURIComponent(code)}`, { headers: { Accept: "application/json" } });
+                let payload = null;
+                try { payload = await response.json(); } catch (_) { /* handled below */ }
+                if (!response.ok) {
+                    const backendMessage = payload && payload.message;
+                    throw new Error(response.status === 404 || backendMessage === "Code tidak ditemukan" ? "Kode booking tidak ditemukan." : "Reservasi belum dapat diperiksa. Coba lagi.");
+                }
+                if (!payload || payload.status !== "success" || !payload.data) throw new Error("Respons reservasi tidak valid.");
+                setMessage("Reservasi ditemukan.", "info");
+                renderResult(payload.data);
+            } catch (error) {
+                setMessage(error instanceof TypeError ? "Server tidak dapat dihubungi. Pastikan API sedang berjalan." : error.message, "error");
+            } finally {
+                setLoading(false);
+            }
+        });
+    </script>
+</body>
+
+</html>
