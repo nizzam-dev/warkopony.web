@@ -91,89 +91,261 @@
         Warkopony &middot; Tempat singgah, tempat cerita.
     </footer>
 
-    <script>
-        const API_BASE_URL = "http://localhost:3000";
-        const form = document.getElementById("check-form");
-        const codeInput = document.getElementById("booking-code");
-        const message = document.getElementById("form-message");
-        const result = document.getElementById("result");
-        const submitButton = document.getElementById("submit-button");
-        const submitLabel = document.getElementById("submit-label");
-        const submitIcon = document.getElementById("submit-icon");
+    
+<script>
+    const API_BASE_URL = "https://api.domain-kamu.com";
 
-        function setMessage(text, type) {
-            message.textContent = text;
-            message.className = `mt-3 min-h-5 text-sm ${type === "error" ? "text-red-700" : "text-dark/55"}`;
-        }
+    const form = document.getElementById("check-form");
+    const codeInput = document.getElementById("booking-code");
+    const message = document.getElementById("form-message");
+    const result = document.getElementById("result");
 
-        function setLoading(loading) {
-            submitButton.disabled = loading;
-            submitLabel.textContent = loading ? "Memeriksa..." : "Cek Sekarang";
-            submitIcon.className = loading ? "ph ph-spinner animate-spin" : "ph ph-magnifying-glass";
-        }
+    const submitButton = document.getElementById("submit-button");
+    const submitLabel = document.getElementById("submit-label");
+    const submitIcon = document.getElementById("submit-icon");
 
-        function statusLabel(status) {
-            const labels = { PENDING: "Menunggu konfirmasi", CONFIRMED: "Dikonfirmasi", CANCELLED: "Dibatalkan", COMPLETED: "Selesai" };
-            return labels[String(status || "").toUpperCase()] || String(status || "Belum tersedia");
-        }
+    // =========================
+    // URL HANDLING
+    // =========================
 
-        function renderResult(data) {
-            result.replaceChildren();
-            const heading = document.createElement("p");
-            heading.className = "text-sm font-bold uppercase tracking-[.18em] text-olive";
-            heading.textContent = "Detail reservasi";
-            const title = document.createElement("h3");
-            title.className = "mt-2 font-heading text-2xl font-bold text-brown";
-            title.textContent = `Halo, ${data.name || "Tamu Warkopony"}`;
-            const grid = document.createElement("dl");
-            grid.className = "mt-6 grid gap-4 sm:grid-cols-2";
-            const fields = [["Kode booking", data.code], ["Jumlah tamu", `${data.guests ?? "-"} orang`], ["Tanggal reservasi", data.date], ["Status", statusLabel(data.status)]];
-            fields.forEach(([label, value], index) => {
-                const item = document.createElement("div");
-                item.className = "rounded-xl bg-base px-4 py-3";
-                const dt = document.createElement("dt");
-                dt.className = "text-xs font-bold uppercase tracking-wider text-dark/45";
-                dt.textContent = label;
-                const dd = document.createElement("dd");
-                dd.className = index === 3 ? "mt-1 font-bold text-olive" : "mt-1 font-bold text-brown";
-                dd.textContent = value || "-";
-                item.append(dt, dd);
-                grid.appendChild(item);
-            });
-            result.append(heading, title, grid);
-            result.classList.remove("hidden");
-            result.classList.add("result-card");
-        }
+    function getBookingCodeFromUrl() {
+        const params = new URLSearchParams(window.location.search);
 
-        form.addEventListener("submit", async (event) => {
-            event.preventDefault();
-            const code = codeInput.value.trim();
-            result.classList.add("hidden");
-            if (!code) {
-                setMessage("Masukkan kode booking terlebih dahulu.", "error");
-                codeInput.focus();
-                return;
-            }
-            setMessage("Sedang mencari data reservasi...", "info");
-            setLoading(true);
-            try {
-                const response = await fetch(`${API_BASE_URL}/reservation/${encodeURIComponent(code)}`, { headers: { Accept: "application/json" } });
-                let payload = null;
-                try { payload = await response.json(); } catch (_) { /* handled below */ }
-                if (!response.ok) {
-                    const backendMessage = payload && payload.message;
-                    throw new Error(response.status === 404 || backendMessage === "Code tidak ditemukan" ? "Kode booking tidak ditemukan." : "Reservasi belum dapat diperiksa. Coba lagi.");
-                }
-                if (!payload || payload.status !== "success" || !payload.data) throw new Error("Respons reservasi tidak valid.");
-                setMessage("Reservasi ditemukan.", "info");
-                renderResult(payload.data);
-            } catch (error) {
-                setMessage(error instanceof TypeError ? "Server tidak dapat dihubungi. Pastikan API sedang berjalan." : error.message, "error");
-            } finally {
-                setLoading(false);
-            }
+        return params.get("code")?.trim() || "";
+    }
+
+    // =========================
+    // UI HELPERS
+    // =========================
+
+    function setMessage(text, type = "info") {
+        message.textContent = text;
+
+        message.className =
+            `mt-3 min-h-5 text-sm ${
+                type === "error"
+                    ? "text-red-700"
+                    : "text-dark/55"
+            }`;
+    }
+
+    function setLoading(loading) {
+        submitButton.disabled = loading;
+
+        submitLabel.textContent = loading
+            ? "Memeriksa..."
+            : "Cek Sekarang";
+
+        submitIcon.className = loading
+            ? "ph ph-spinner animate-spin"
+            : "ph ph-magnifying-glass";
+    }
+
+    function statusLabel(status) {
+        const labels = {
+            PENDING: "Menunggu konfirmasi",
+            CONFIRMED: "Dikonfirmasi",
+            CANCELLED: "Dibatalkan",
+            COMPLETED: "Selesai"
+        };
+
+        return labels[String(status || "").toUpperCase()]
+            || String(status || "Belum tersedia");
+    }
+
+    // =========================
+    // RENDER RESULT
+    // =========================
+
+    function renderResult(data) {
+        result.replaceChildren();
+
+        const heading = document.createElement("p");
+
+        heading.className =
+            "text-sm font-bold uppercase tracking-[.18em] text-olive";
+
+        heading.textContent = "Detail reservasi";
+
+        const title = document.createElement("h3");
+
+        title.className =
+            "mt-2 font-heading text-2xl font-bold text-brown";
+
+        title.textContent = `Halo, ${data.name || "Tamu Warkopony"}`;
+
+        const grid = document.createElement("dl");
+
+        grid.className =
+            "mt-6 grid gap-4 sm:grid-cols-2";
+
+        const fields = [
+            ["Kode booking", data.code],
+            ["Jumlah tamu", `${data.guests ?? "-"} orang`],
+            ["Tanggal reservasi", data.date],
+            ["Status", statusLabel(data.status)]
+        ];
+
+        fields.forEach(([label, value], index) => {
+            const item = document.createElement("div");
+
+            item.className =
+                "rounded-xl bg-base px-4 py-3";
+
+            const dt = document.createElement("dt");
+
+            dt.className =
+                "text-xs font-bold uppercase tracking-wider text-dark/45";
+
+            dt.textContent = label;
+
+            const dd = document.createElement("dd");
+
+            dd.className = index === 3
+                ? "mt-1 font-bold text-olive"
+                : "mt-1 font-bold text-brown";
+
+            dd.textContent = value || "-";
+
+            item.append(dt, dd);
+            grid.appendChild(item);
         });
-    </script>
+
+        result.append(heading, title, grid);
+
+        result.classList.remove("hidden");
+        result.classList.remove("result-card");
+
+        // Restart animation
+        void result.offsetWidth;
+
+        result.classList.add("result-card");
+    }
+
+    // =========================
+    // RESERVATION SEARCH
+    // =========================
+
+    async function checkReservation(code) {
+        result.classList.add("hidden");
+
+        setMessage("Sedang mencari data reservasi...", "info");
+        setLoading(true);
+
+        try {
+            const response = await fetch(
+                `${API_BASE_URL}/reservation/${encodeURIComponent(code)}`,
+                {
+                    method: "GET",
+                    headers: {
+                        Accept: "application/json"
+                    }
+                }
+            );
+
+            const payload = await response.json().catch(() => null);
+
+            if (!response.ok) {
+                if (response.status === 404) {
+                    throw new Error(
+                        "Kode booking tidak ditemukan."
+                    );
+                }
+
+                throw new Error(
+                    "Reservasi belum dapat diperiksa. Coba lagi."
+                );
+            }
+
+            if (
+                !payload ||
+                payload.status !== "success" ||
+                !payload.data
+            ) {
+                throw new Error(
+                    "Respons reservasi tidak valid."
+                );
+            }
+
+            setMessage("Reservasi ditemukan.", "info");
+
+            renderResult(payload.data);
+
+        } catch (error) {
+            setMessage(
+                error instanceof TypeError
+                    ? "Server tidak dapat dihubungi. Periksa koneksi Anda."
+                    : error.message,
+                "error"
+            );
+
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // =========================
+    // MANUAL SEARCH
+    // =========================
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const code = codeInput.value.trim().toUpperCase();
+
+        if (!code) {
+            setMessage(
+                "Masukkan kode booking terlebih dahulu.",
+                "error"
+            );
+
+            codeInput.focus();
+            return;
+        }
+
+        const codePattern = /^WK-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+        if (!codePattern.test(code)) {
+            setMessage(
+                "Format kode booking tidak valid.",
+                "error"
+            );
+
+            codeInput.focus();
+            return;
+        }
+
+        codeInput.value = code;
+
+        await checkReservation(code);
+    });
+
+    // =========================
+    // AUTO SEARCH FROM URL
+    // =========================
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const code = getBookingCodeFromUrl().toUpperCase();
+
+        if (!code) return;
+
+        codeInput.value = code;
+
+        const codePattern = /^WK-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+
+        if (!codePattern.test(code)) {
+            setMessage(
+                "Format kode booking pada URL tidak valid.",
+                "error"
+            );
+
+            return;
+        }
+
+        checkReservation(code);
+    });
+</script>
+
 </body>
 
 </html>
