@@ -11,12 +11,12 @@ import {
 export class CreateReservationDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(150)
+  @MaxLength(50)
   name!: string;
 
   @IsString()
   @IsNotEmpty()
-  @MaxLength(30)
+  @MaxLength(18)
   phone!: string;
 
   @IsDateString()
