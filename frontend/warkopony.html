@@ -456,6 +456,10 @@
                                     class="text-olive hover:text-brown transition-colors text-sm font-bold block">
                                     @warkopony
                                 </a>
+                                <button type="button" onclick="openCafeRulesModal()"
+                                    class="text-olive hover:text-brown transition-colors text-sm font-bold inline-block mt-8 pb-1 border-b border-olive/60">
+                                    Peraturan Kafe
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -671,6 +675,30 @@
         </div>
     </div>
 
+    <!-- ================= MODAL PERATURAN KAFE ================= -->
+    <div id="modal-peraturan-kafe" class="fixed inset-0 bg-dark/60 z-[100] hidden items-center justify-center p-4 backdrop-blur-sm"
+        role="dialog" aria-modal="true" aria-labelledby="modal-peraturan-title">
+        <div class="bg-surface w-full max-w-md rounded-[2rem] p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto"
+            onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modal-peraturan-title" class="font-heading font-bold text-2xl text-brown">
+                    Peraturan Kafe
+                </h3>
+                <button type="button" onclick="closeCafeRulesModal()" aria-label="Tutup peraturan kafe"
+                    class="text-dark/50 hover:text-dark transition-colors">
+                    <i class="ph ph-x text-2xl" aria-hidden="true"></i>
+                </button>
+            </div>
+            <ul class="space-y-4 text-dark/80 text-sm leading-relaxed list-disc pl-5">
+                <li>Jaga kebersihan dan kerapian area kafe.</li>
+                <li>Mohon menjaga kenyamanan dan ketenangan pengunjung lain.</li>
+                <li>Gunakan fasilitas, Wi-Fi, dan colokan dengan bijak.</li>
+                <li>Reservasi harap datang sesuai waktu yang dipilih.</li>
+                <li>Dilarang membawa makanan atau minuman dari luar.</li>
+            </ul>
+        </div>
+    </div>
+
     <!-- ================= SCRIPTS ================= -->
     <script>
         "use strict";
@@ -730,6 +758,34 @@
                 modal.classList.remove("flex");
             }
         }
+
+        // ==========================================
+        // MODAL PERATURAN KAFE
+        // ==========================================
+
+        const cafeRulesModal = document.getElementById("modal-peraturan-kafe");
+        const cafeRulesCloseButton = cafeRulesModal.querySelector("button");
+        let cafeRulesPreviousFocus;
+
+        function openCafeRulesModal() {
+            cafeRulesPreviousFocus = document.activeElement;
+            cafeRulesModal.classList.remove("hidden");
+            cafeRulesModal.classList.add("flex");
+            cafeRulesCloseButton.focus();
+        }
+
+        function closeCafeRulesModal() {
+            cafeRulesModal.classList.add("hidden");
+            cafeRulesModal.classList.remove("flex");
+            cafeRulesPreviousFocus?.focus();
+        }
+
+        cafeRulesModal.addEventListener("click", closeCafeRulesModal);
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !cafeRulesModal.classList.contains("hidden")) {
+                closeCafeRulesModal();
+            }
+        });
 
 
         // ==========================================
