@@ -28,7 +28,7 @@ export class ReservationController {
 
     @Throttle({
         default: {
-            limit: 10,
+            limit: 3,
             ttl: 60000,
         },
     })
@@ -57,5 +57,11 @@ export class ReservationController {
     @Get()
     getAll() {
         return this.reservationService.readReservation();
+    }
+
+    @Roles('KASIR')
+    @Get('/now/now')
+    getByDate(){
+        return this.reservationService.readReservationByDate();
     }
 }

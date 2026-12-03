@@ -19,7 +19,7 @@ export class ReservationService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly dbHelper: databaseHelper,
-    ) {}
+    ) { }
 
     async createReservation(dto: CreateReservationDto) {
         const reservationAt = new Date(dto.reservationAt);
@@ -94,9 +94,16 @@ Terima kasih!
             },
         });
 
+        const formattedReservations = reservations.map((reservation) => ({
+            ...reservation,
+            reservationAt: reservation.reservationAt
+                ? formatUtils.formatDate(reservation.reservationAt)
+                : null,
+        }));
+
         return {
             status: 'success',
-            data: reservations,
+            data: formattedReservations
         };
     }
 
@@ -125,6 +132,38 @@ Terima kasih!
                 date: formattedDate,
                 status: reservation.status,
             },
+        };
+    }
+
+    async readReservationByDate() {
+
+        const now = Date.now();
+
+        const startOfDayUTC = new Date(now);
+        startOfDayUTC.setUTCHours(0, 0, 0, 0);
+
+        const endOfDayUTC = new Date(now);
+        endOfDayUTC.setUTCHours(23, 59, 59, 999);
+
+        const reservations = await this.prisma.reservation.findMany({
+            where: {
+                reservationAt: {
+                    gte: startOfDayUTC,
+                    lte: endOfDayUTC,
+                }
+            },
+        });
+
+        const formattedReservations = reservations.map((reservation) => ({
+            ...reservation,
+            reservationAt: reservation.reservationAt
+                ? formatUtils.formatDate(reservation.reservationAt)
+                : null,
+        }));
+
+        return {
+            status: 'success',
+            data: formattedReservations
         };
     }
 
