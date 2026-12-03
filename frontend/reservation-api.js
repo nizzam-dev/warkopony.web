@@ -8,7 +8,11 @@
   }
 
   function apiBase() {
-    return String(window.ADMIN_API_BASE_URL || window.localStorage.getItem("admin_api_base_url") || "").replace(/\/$/, "");
+    return String(
+      window.ADMIN_API_BASE_URL ||
+      window.localStorage.getItem("admin_api_base_url") ||
+      ""
+    ).replace(/\/+$/, "");
   }
 
   function loginPath() {

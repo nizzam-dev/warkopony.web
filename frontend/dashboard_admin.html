@@ -1388,7 +1388,11 @@
   </div>
 
   <script>
-    window.ADMIN_API_BASE_URL = "http://localhost:3000";
+    window.ADMIN_API_BASE_URL =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1"
+        ? "http://localhost:3000"
+        : "/api";
   </script>
   <script src="reservation-api.js"></script>
   <script>
