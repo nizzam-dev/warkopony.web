@@ -800,6 +800,13 @@
         const guestsInput = document.getElementById("reservation-guests");
         const phoneInput = document.getElementById("reservation-phone");
 
+
+        function isValidReservationTime(value) {
+            const timePattern = /^(09|1\d|2[0-3]):[0-5]\d$/;
+
+            return timePattern.test(value);
+        }
+
         // ==========================================
         // RESERVATION TIME VALIDATION (24 HOURS)
         // ==========================================
